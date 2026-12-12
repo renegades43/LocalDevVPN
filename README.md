@@ -2,7 +2,16 @@
 
 **Unofficial personal fork for iPhone Duo.** Based on [LocalDevVPN by jkcoxson and contributors](https://github.com/jkcoxson/LocalDevVPN), originally [StosVPN by the SideStore Team](https://github.com/SideStore/StosVPN). See [LICENSE](LICENSE).
 
-The dashboard fits the available width, supports landscape, and keeps setup instructions scrollable. The VPN and packet tunnel use the original code. For a personal build, open [Actions](https://github.com/renegades43/LocalDevVPN/actions/workflows/build.yml), choose a successful run, and download its artifact while signed in. Extract the ZIP once. Sign the IPA with a provisioning profile that supports VPN and packet tunnels, keeping the extension.
+The dashboard fits the available width, supports landscape, and keeps setup instructions scrollable. The VPN and packet tunnel use the original code.
+
+## Build and download on iPhone
+
+1. Sign in to GitHub in Safari and open [Actions](https://github.com/renegades43/LocalDevVPN/actions). If GitHub asks you to enable workflows for this fork, review the [build steps](.github/workflows/build.yml) first.
+2. Open [Build IPA with Fake Signing](https://github.com/renegades43/LocalDevVPN/actions/workflows/build.yml). Select the latest successful run on `main`. If none is listed, choose **Run workflow** on `main` and wait for the green check.
+3. Under **Artifacts**, download **LocalDevVPN-IPA.ipa**. In Files, extract the outer ZIP once to get `LocalDevVPN-fakesigned.ipa`.
+4. Sign that IPA locally in Feather, keeping the TunnelProv extension. The app requires Personal VPN and a packet tunnel provider, and the extension needs packet tunnel permission. Keep your certificate and provisioning files on your device.
+
+The build compiles the app from this fork using Xcode. The placeholder signature preserves entitlement requests for local signing. A successful build alone cannot confirm that your provisioning profile supports those requests.
 
 ## Download
 Sadly, Apple has removed LocalDevVPN from the App Store.
@@ -23,4 +32,4 @@ Key Features:
   Ideal for developers, network engineers, and testers who need precise control over a local network environment. All traffic stays on-device with no data collection or external
   connections. 
   
-  Requires iOS 14.0 or later.
+  Requires iOS 15.0 or later.
