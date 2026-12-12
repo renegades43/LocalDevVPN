@@ -1,4 +1,9 @@
 # <img height="35" src="/LocalDevVPN/Assets.xcassets/AppIcon.appiconset/image-5.png" alt="Logo"> LocalDevVPN
+
+**Unofficial personal fork for iPhone Duo.** Based on [LocalDevVPN by jkcoxson and contributors](https://github.com/jkcoxson/LocalDevVPN), originally [StosVPN by the SideStore Team](https://github.com/SideStore/StosVPN). See [LICENSE](LICENSE).
+
+The dashboard fits the available width, supports landscape, and keeps setup instructions scrollable. The VPN and packet tunnel use the original code. For a personal build, open [Actions](https://github.com/renegades43/LocalDevVPN/actions/workflows/build.yml), choose a successful run, and download its artifact while signed in. Extract the ZIP once. Sign the IPA with a provisioning profile that supports VPN and packet tunnels, keeping the extension.
+
 ## Download
 Sadly, Apple has removed LocalDevVPN from the App Store.
 

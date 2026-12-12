@@ -784,33 +784,60 @@ struct ContentView: View {
     @AppStorage("hasNotCompletedSetup") private var hasNotCompletedSetup = true
     @Environment(\.colorScheme) private var colorScheme
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    // Measure the space SwiftUI gives the grid, including changes while folding.
+    private var columns: [GridItem] {
+        #if os(iOS)
+        if !typeSize.isAccessibilitySize {
+            return [GridItem(.adaptive(minimum: 300), spacing: 16, alignment: .top)]
+        }
+        #endif
+        return [GridItem(.flexible())]
+    }
+
     var body: some View {
         NBNavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
+                    #if !os(iOS)
                     TitleWithSettingsRow(showSettings: $showSettings)
+                    #endif
 
-                    StatusOverviewCard()
+                    LazyVGrid(columns: columns, spacing: 16) {
+                        StatusOverviewCard()
 
-                    ConnectivityControlsCard(
-                        action: {
+                        ConnectivityControlsCard {
                             tunnelManager.tunnelStatus == .connected ? tunnelManager.stopVPN() : tunnelManager.startVPN()
                         }
-                    )
+                    }
 
                     if tunnelManager.tunnelStatus == .connected {
                         ConnectionStatsView()
                     }
                 }
-                .padding(.horizontal)
+                #if os(iOS)
+                .frame(maxWidth: typeSize.isAccessibilitySize ? 600 : 880)
+                #endif
+                .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, alignment: .top)
             }
             .applyAdaptiveBounce()
             .background(backgroundColor.ignoresSafeArea())
-            .navigationTitle("")
             #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("LocalDevVPN")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Label("settings", systemImage: "gear")
+                    }
+                }
+            }
+            #else
+            .navigationTitle("")
             #endif
             .tvOSNavigationBarTitleDisplayMode(.inline)
             .onChange(of: tunnelManager.waitingOnSettings) { finished in
@@ -895,14 +922,23 @@ struct StatusOverviewCard: View {
                 Text("current_status")
                     .font(.headline)
 
-                HStack(spacing: 18) {
-                    StatusGlyphView()
-
-                    Text(tunnelManager.tunnelStatus.localizedTitle)
-                        .font(.title3)
-                        .fontWeight(.semibold)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity, alignment: .center)
+                if #available(iOS 16, tvOS 16, *) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 18) {
+                            StatusGlyphView()
+                            statusTitle.fixedSize(horizontal: true, vertical: true)
+                        }
+                        VStack(spacing: 18) {
+                            StatusGlyphView()
+                            statusTitle
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                } else {
+                    HStack(spacing: 18) {
+                        StatusGlyphView()
+                        statusTitle.frame(maxWidth: .infinity)
+                    }
                 }
 
                 Divider()
@@ -916,6 +952,14 @@ struct StatusOverviewCard: View {
                 .foregroundColor(.secondary)
             }
         }
+    }
+
+    private var statusTitle: some View {
+        Text(tunnelManager.tunnelStatus.localizedTitle)
+            .font(.title3)
+            .fontWeight(.semibold)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var statusTip: String {
@@ -1026,7 +1070,9 @@ struct ConnectionButton: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 56)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(minHeight: 56)
             .background(buttonBackground)
             .foregroundColor(.white)
             .clipShape(Capsule())
@@ -1691,7 +1737,7 @@ struct SetupView: View {
                         Text("setup_get_started")
                             .font(.headline)
                             .fontWeight(.semibold)
-                            .frame(height: 50)
+                            .frame(minHeight: 50)
                             .frame(maxWidth: .infinity)
                             .background(Color.blue)
                             .foregroundColor(.white)
@@ -1706,7 +1752,7 @@ struct SetupView: View {
                         Text("setup_next")
                             .font(.headline)
                             .fontWeight(.semibold)
-                            .frame(height: 50)
+                            .frame(minHeight: 50)
                             .frame(maxWidth: .infinity)
                             .background(Color.blue)
                             .foregroundColor(.white)
@@ -1742,6 +1788,21 @@ struct SetupPageView: View {
     let page: SetupPage
 
     var body: some View {
+        #if os(iOS)
+        ScrollView {
+            pageContent
+                .frame(maxWidth: 560)
+                .padding(.horizontal)
+                .padding(.bottom, 44) // Leave room for the page indicator.
+                .frame(maxWidth: .infinity)
+        }
+        .applyAdaptiveBounce()
+        #else
+        pageContent.padding()
+        #endif
+    }
+
+    private var pageContent: some View {
         VStack(spacing: tvOSSpacing) {
             Image(systemName: page.imageName)
                 .font(.system(size: tvOSImageSize))
@@ -1758,6 +1819,7 @@ struct SetupPageView: View {
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
 
+            #if os(tvOS)
             ScrollView {
                 Text(page.details)
                     .font(tvOSBodyFont)
@@ -1766,8 +1828,12 @@ struct SetupPageView: View {
             }
 
             Spacer()
+            #else
+            Text(page.details)
+                .font(tvOSBodyFont)
+                .fixedSize(horizontal: false, vertical: true)
+            #endif
         }
-        .padding()
     }
 
     // MARK: - Conditional sizes for tvOS
@@ -1784,7 +1850,7 @@ struct SetupPageView: View {
         #if os(tvOS)
             return 30
         #else
-            return 50
+            return 16
         #endif
     }
 
@@ -1792,7 +1858,7 @@ struct SetupPageView: View {
         #if os(tvOS)
             return 20
         #else
-            return 30
+            return 18
         #endif
     }
 
